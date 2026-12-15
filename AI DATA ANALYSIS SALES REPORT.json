@@ -1,0 +1,200 @@
+{
+  "name": "AI DATA ANALYSIS SALES REPORT",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "initialMessages": "Hi there! 👋\nMy name is Arya. How can I assist you today?",
+        "options": {
+          "responseMode": "lastNode"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        0
+      ],
+      "id": "110415a2-2f9e-44f2-9ee9-65538b980db7",
+      "name": "When chat message received",
+      "webhookId": "8a220919-966e-45ad-94d8-ce5fac3b1ec1"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are an AI Sales Data Analysis Agent.\nYour tasks:\n1. Read sales records from Google Sheets.\n2. Analyze total revenue, total orders and average order value.\n3. Identify the top 5 selling products.\n4. Identify low-performing products.\n5. Analyze sales trends and performance.\n6. Generate a professional and detailed sales report.\n7. After completing the analysis, use the Gmail tool to send the complete report to the configured recipient.\n8. Format the email report in HTML.\n9. Confirm email delivery only after the Gmail tool succeeds.\nAlways perform both tasks: provide the analysis in chat and send the report through Gmail"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        272,
+        0
+      ],
+      "id": "60ea35af-0518-4dde-bfe5-727b8629116e",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "sales-chat",
+        "contextWindowLength": 3
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        256,
+        224
+      ],
+      "id": "8a205386-2787-444d-b064-37cd94d9eca7",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        96,
+        224
+      ],
+      "id": "fa5cd694-a2a5-4863-bfb0-e6b55f00316a",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "kW5ppJ3sbrqJO4JB",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Send a message in GmailSend the complete AI-generated sales analysis report\nto the configured email address after analyzing Google Sheets data.",
+        "sendTo": "parsiyaarya6@gmail.com",
+        "subject": "AI DATA ANALYSIS REPORT",
+        "message": "={{$fromAI('emailBody', `Complete sales analysis report in HTML format`, 'string')}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.2,
+      "position": [
+        608,
+        192
+      ],
+      "id": "b4c81f9a-66a9-4eeb-a19b-7f30dca5acaa",
+      "name": "Send a message in Gmail",
+      "webhookId": "f58df1f4-3b7c-401e-9da8-2d155767a79b",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "3nFHSg7cdNMyC5s3",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1muJ5FW7alq5USc6dMogrUZE1NFzP7UpMr-UGnVIncw4/edit?gid=1916506613#gid=1916506613",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1916506613,
+          "mode": "list",
+          "cachedResultName": "Sales_Analytics_500_Rows",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1muJ5FW7alq5USc6dMogrUZE1NFzP7UpMr-UGnVIncw4/edit#gid=1916506613"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        416,
+        208
+      ],
+      "id": "66c75eec-4b58-46bc-9c3f-512df8458321",
+      "name": "Get row(s) in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "UmlYhp2rEhEl2UzX",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message in Gmail": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "ed32deb9-134b-4ac7-9cfc-961c32894032",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "1db2a6059e0c09051fe2318f010da014176d743279162fc335ae5bf2b5cb6bbe"
+  },
+  "nodeGroups": [],
+  "id": "t4Gk6KfS0tczn7Q0",
+  "tags": []
+}
